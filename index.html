@@ -2,467 +2,452 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>OLA's Phenomenal Class Showcase Wall</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>OLA's Class Showcase Wall</title>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
   <style>
-    :root {
-      --bg: #eef5ff;
-      --card: #ffffff;
-      --ink: #24324a;
-      --muted: #687b98;
-      --accent: #e85d9e;
-      --radius: 14px;
-      --font: system-ui, -apple-system, "Segoe UI", sans-serif;
+    * {
+      box-sizing: border-box;
     }
-
-    * { box-sizing: border-box; }
 
     body {
       margin: 0;
-      font-family: var(--font);
-      background: var(--bg);
-      color: var(--ink);
-      line-height: 1.5;
+      padding: 30px 18px;
+      font-family: Arial, sans-serif;
+      background: #eef5ff;
+      color: #24324a;
+    }
+
+    .container {
+      max-width: 900px;
+      margin: auto;
     }
 
     header {
-      padding: 2rem 1rem 1rem;
       text-align: center;
+      margin-bottom: 30px;
     }
 
-    header h1 { margin: 0; font-size: 2.2rem; }
-    header p { margin: .25rem 0 0; color: var(--muted); }
-
-    main {
-      max-width: 1100px;
-      margin: 0 auto;
-      padding: 1rem;
-      display: grid;
-      grid-template-columns: 320px 1fr;
-      gap: 1.5rem;
-      align-items: start;
+    h1 {
+      color: #e85d9e;
+      font-size: 2.4rem;
+      margin-bottom: 10px;
     }
 
-    @media (max-width: 800px) {
-      main { grid-template-columns: 1fr; }
+    .subtitle {
+      color: #687b98;
+      font-size: 1.05rem;
     }
 
-    /* New post form */
-    form {
-      background: var(--card);
-      padding: 1.25rem;
-      border-radius: var(--radius);
-      box-shadow: 0 3px 12px rgba(73, 112, 166, .10);
-      position: sticky;
-      top: 1rem;
+    /* SNOOPY GALLERY */
+    .snoopy-gallery {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 25px;
+      padding: 20px;
+      margin: 0 auto 20px;
+      flex-wrap: wrap;
     }
 
-    form h2 { margin-top: 0; font-size: 1.2rem; }
-
-    label {
-      display: block;
-      font-size: .85rem;
-      font-weight: 600;
-      margin: .75rem 0 .25rem;
+    .snoopy-gallery img {
+      width: 145px;
+      height: 145px;
+      object-fit: contain;
+      background: white;
+      border-radius: 20px;
+      padding: 10px;
+      box-shadow: 0 4px 12px rgba(80, 120, 180, 0.12);
+      transition: transform 0.2s ease;
     }
 
-    input, select, textarea {
+    .snoopy-gallery img:hover {
+      transform: translateY(-5px) rotate(2deg);
+    }
+
+    .card {
+      background: white;
+      border-radius: 18px;
+      padding: 24px;
+      margin-bottom: 22px;
+      box-shadow: 0 5px 18px rgba(80, 120, 180, 0.10);
+    }
+
+    h2 {
+      color: #4e83c5;
+      margin-top: 0;
+    }
+
+    input, textarea, select {
       width: 100%;
-      padding: .55rem .65rem;
+      padding: 12px;
+      margin: 8px 0 15px;
       border: 1px solid #cbdcf4;
-      border-radius: 8px;
-      font: inherit;
-      background: #fff;
+      border-radius: 10px;
+      font-size: 15px;
+      font-family: inherit;
+      background: #fbfdff;
+      color: #24324a;
     }
 
-    textarea { min-height: 110px; resize: vertical; }
+    textarea {
+      min-height: 110px;
+      resize: vertical;
+    }
 
     button {
-      font: inherit;
-      cursor: pointer;
-      border: none;
-      border-radius: 999px;
-      padding: .55rem 1.1rem;
-      background: var(--accent);
+      background: #e85d9e;
       color: white;
-      font-weight: 600;
+      border: none;
+      border-radius: 10px;
+      padding: 12px 20px;
+      font-size: 15px;
+      cursor: pointer;
+      transition: 0.2s;
     }
 
-    button:disabled { opacity: .5; cursor: wait; }
-    form button { margin-top: 1rem; width: 100%; }
-
-    #status {
-      font-size: .85rem;
-      color: var(--muted);
-      min-height: 1.2em;
-      margin-top: .5rem;
-    }
-
-    #status.error { color: #b91c1c; }
-
-    /* Post filter */
-    .wall-controls {
-      display: flex;
-      justify-content: flex-end;
-      align-items: center;
-      gap: .6rem;
-      margin-bottom: 1rem;
-    }
-
-    .wall-controls label {
-      margin: 0;
-      color: var(--muted);
-    }
-
-    .wall-controls select {
-      width: auto;
-      min-width: 150px;
-    }
-
-    /* Post wall */
-    #wall {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-      gap: 1rem;
+    button:hover {
+      background: #ce4385;
+      transform: translateY(-1px);
     }
 
     .post {
-      background: var(--card);
-      border-radius: var(--radius);
-      padding: 1rem 1.1rem;
-      box-shadow: 0 3px 12px rgba(73, 112, 166, .10);
-      display: flex;
-      flex-direction: column;
-      gap: .4rem;
+      background: white;
+      border-radius: 16px;
+      padding: 20px;
+      margin-bottom: 16px;
+      box-shadow: 0 4px 14px rgba(80, 120, 180, 0.08);
+      overflow-wrap: anywhere;
     }
 
-    .post .kind {
-      align-self: flex-start;
-      font-size: .7rem;
-      text-transform: uppercase;
-      letter-spacing: .06em;
-      font-weight: 700;
-      padding: .15rem .55rem;
-      border-radius: 999px;
+    .post h3 {
+      color: #4e83c5;
+      margin-top: 8px;
+    }
+
+    .post p {
+      line-height: 1.6;
+      white-space: pre-wrap;
+    }
+
+    .post a {
+      color: #d84d91;
+      overflow-wrap: anywhere;
+    }
+
+    .kind {
+      display: inline-block;
       background: #ffe3f0;
       color: #b53e78;
+      padding: 5px 11px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: bold;
     }
 
-    .post h3 { margin: 0; font-size: 1.1rem; }
-    .post .body { margin: 0; white-space: pre-wrap; }
-    .post img { width: 100%; border-radius: 8px; }
-    .post a { color: var(--accent); word-break: break-all; }
-
-    .post footer {
-      margin-top: auto;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: .8rem;
-      color: var(--muted);
-      padding-top: .5rem;
+    .post-meta {
+      color: #8291a8;
+      font-size: 12px;
+      margin-top: 12px;
     }
 
-    .like {
+    .like-button {
       background: #fff0f7;
-      color: var(--accent);
-      border: 1px solid currentColor;
-      padding: .2rem .7rem;
+      color: #c64c89;
+      padding: 8px 13px;
+      margin-top: 8px;
     }
 
-    .empty {
-      color: var(--muted);
-      text-align: center;
-      grid-column: 1 / -1;
+    .like-button:hover {
+      background: #ffe0ed;
+    }
+
+    .filter-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .filter-row select {
+      max-width: 240px;
+      margin: 0;
+    }
+
+    #posts {
+      margin-top: 18px;
+    }
+
+    #status {
+      color: #687b98;
+      font-size: 14px;
+      margin-top: 10px;
+    }
+
+    @media (max-width: 600px) {
+      body {
+        padding: 20px 12px;
+      }
+
+      h1 {
+        font-size: 1.9rem;
+      }
+
+      .snoopy-gallery {
+        gap: 12px;
+      }
+
+      .snoopy-gallery img {
+        width: 100px;
+        height: 100px;
+      }
+
+      .card {
+        padding: 18px;
+      }
     }
   </style>
 </head>
 
 <body>
+  <div class="container">
 
-  <header>
-    <h1>OLA's Class Showcase Wall</h1>
-    <p>Stories, songs, images and data sites made this semester.</p>
-  </header>
+    <header>
+      <div class="snoopy-gallery">
+        <img src="images/snoopy-1.png" alt="Snoopy">
+        <img src="images/snoopy-2.png" alt="Snoopy">
+        <img src="images/snoopy-3.png" alt="Snoopy">
+      </div>
 
-  <main>
+      <h1>OLA's Class Showcase Wall</h1>
+      <p class="subtitle">
+        A space to share your stories, creativity, and discoveries!
+      </p>
+    </header>
 
-    <!-- New post form -->
-    <form id="post-form">
-      <h2>Add your work</h2>
+    <section class="card">
+      <h2>Share Something!</h2>
 
-      <label for="author">First name</label>
-      <input id="author" maxlength="30" required />
+      <form id="postForm">
+        <label for="author">Your name</label>
+        <input id="author" type="text" placeholder="Enter your name" required>
 
-      <label for="kind">What is it?</label>
-      <select id="kind">
-        <option value="story">Story</option>
-        <option value="song">Song / video</option>
-        <option value="image">Image</option>
-        <option value="data">Data website</option>
-        <option value="other">Other</option>
-      </select>
+        <label for="kind">What are you sharing?</label>
+        <select id="kind" required>
+          <option value="story">Story</option>
+          <option value="song">Song / Video</option>
+          <option value="image">Image</option>
+          <option value="data">Data / Website</option>
+          <option value="other">Other</option>
+        </select>
 
-      <label for="title">Title</label>
-      <input id="title" maxlength="100" required />
+        <label for="title">Title</label>
+        <input id="title" type="text" placeholder="Give your post a title" required>
 
-      <label for="body">Text (optional — an excerpt, a description…)</label>
-      <textarea id="body" maxlength="2000"></textarea>
+        <label for="body">Description</label>
+        <textarea id="body" placeholder="Tell us about it..." required></textarea>
 
-      <label for="link">Link (optional, must start with https://)</label>
-      <input id="link" type="url" maxlength="500" placeholder="https://…" />
+        <label for="link">Link (optional)</label>
+        <input id="link" type="url" placeholder="https://...">
 
-      <button type="submit">Post to the wall</button>
-      <div id="status"></div>
-    </form>
+        <button type="submit">Post to the Wall</button>
+        <p id="status"></p>
+      </form>
+    </section>
 
-    <!-- Showcase wall -->
-    <section>
+    <section class="card">
+      <div class="filter-row">
+        <h2 style="margin: 0;">Class Showcase</h2>
 
-      <div class="wall-controls">
-        <label for="kind-filter">Filter posts:</label>
-        <select id="kind-filter">
-          <option value="all">All kinds</option>
+        <select id="filter">
+          <option value="all">All Posts</option>
           <option value="story">Stories</option>
-          <option value="song">Songs / videos</option>
+          <option value="song">Songs / Videos</option>
           <option value="image">Images</option>
-          <option value="data">Data websites</option>
+          <option value="data">Data / Websites</option>
           <option value="other">Other</option>
         </select>
       </div>
 
-      <div id="wall">
-        <p class="empty">Loading…</p>
-      </div>
-
+      <div id="posts">Loading posts...</div>
     </section>
-  </main>
 
-  <script type="module">
-    import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
+  </div>
 
-    // DATABASE SETTINGS — KEEP THESE UNCHANGED
-    const SUPABASE_URL = "https://bpairtdwmmvhvzicysyg.supabase.co";
-    const SUPABASE_KEY = "sb_publishable_Tqgj-0TD68-Q5d5bZHWPzw_PNMooDjR";
+  <script>
+    const SUPABASE_URL =
+      "https://bpairtdwmmvhvzicysyg.supabase.co";
 
-    const wall = document.getElementById("wall");
-    const kindFilter = document.getElementById("kind-filter");
-    const form = document.getElementById("post-form");
-    const statusEl = document.getElementById("status");
+    const SUPABASE_KEY =
+      "sb_publishable_Tqgj-0TD68-Q5d5bZHWPzw_PNMooDjR";
 
-    const db = createClient(SUPABASE_URL, SUPABASE_KEY);
+    const db = window.supabase.createClient(
+      SUPABASE_URL,
+      SUPABASE_KEY
+    );
 
-    // Store all posts
-    const posts = new Map();
+    let allPosts = [];
 
-    // Filter posts whenever dropdown changes
-    kindFilter.addEventListener("change", drawWall);
+    const postsContainer = document.getElementById("posts");
+    const filter = document.getElementById("filter");
+    const status = document.getElementById("status");
 
-    // Only allow secure HTTPS links
-    function safeLink(url) {
+    function safeLink(value) {
       try {
-        const u = new URL(url);
-        return u.protocol === "https:" ? u.href : null;
-      } catch {
-        return null;
-      }
+        const url = new URL(value);
+        if (url.protocol === "https:" || url.protocol === "http:") {
+          return url.href;
+        }
+      } catch (error) {}
+      return null;
     }
 
-    function looksLikeImage(url) {
-      return /\.(png|jpe?g|gif|webp|svg)(\?.*)?$/i.test(url);
-    }
+    function renderPosts() {
+      const selected = filter.value;
 
-    // Create an individual post card
-    function renderPost(post) {
-      const card = document.createElement("article");
-      card.className = "post";
+      const visiblePosts = selected === "all"
+        ? allPosts
+        : allPosts.filter(post => post.kind === selected);
 
-      const kind = document.createElement("span");
-      kind.className = "kind";
-      kind.textContent = post.kind;
-      card.append(kind);
+      postsContainer.innerHTML = "";
 
-      const title = document.createElement("h3");
-      title.textContent = post.title;
-      card.append(title);
-
-      const link = post.link ? safeLink(post.link) : null;
-
-      if (link && post.kind === "image" && looksLikeImage(link)) {
-        const img = document.createElement("img");
-        img.src = link;
-        img.alt = post.title;
-        img.loading = "lazy";
-        card.append(img);
-      }
-
-      if (post.body) {
-        const body = document.createElement("p");
-        body.className = "body";
-        body.textContent = post.body;
-        card.append(body);
-      }
-
-      if (link) {
-        const a = document.createElement("a");
-        a.href = link;
-        a.target = "_blank";
-        a.rel = "noopener noreferrer";
-        a.textContent = "Open ↗";
-        card.append(a);
-      }
-
-      const footer = document.createElement("footer");
-      const who = document.createElement("span");
-
-      const when = new Date(post.created_at).toLocaleString([], {
-        dateStyle: "medium",
-        timeStyle: "short"
-      });
-
-      who.textContent = `${post.author} · ${when}`;
-
-      const likeBtn = document.createElement("button");
-      likeBtn.className = "like";
-      likeBtn.textContent = `♥ ${post.likes}`;
-      likeBtn.addEventListener("click", () => likePost(post.id, likeBtn));
-
-      footer.append(who, likeBtn);
-      card.append(footer);
-
-      return card;
-    }
-
-    // Display posts, newest first, applying the selected filter
-    function drawWall() {
-      const selectedKind = kindFilter.value;
-
-      const sorted = [...posts.values()]
-        .filter(post =>
-          selectedKind === "all" || post.kind === selectedKind
-        )
-        .sort(
-          (a, b) =>
-            new Date(b.created_at) - new Date(a.created_at)
-        );
-
-      wall.replaceChildren();
-
-      if (sorted.length === 0) {
-        const empty = document.createElement("p");
-        empty.className = "empty";
-
-        empty.textContent = posts.size === 0
-          ? "No posts yet. Be the first!"
-          : "No posts match this filter.";
-
-        wall.append(empty);
+      if (visiblePosts.length === 0) {
+        postsContainer.textContent = "No posts yet. Be the first to share!";
         return;
       }
 
-      for (const post of sorted) {
-        wall.append(renderPost(post));
-      }
+      visiblePosts.forEach(post => {
+        const card = document.createElement("div");
+        card.className = "post";
+
+        const badge = document.createElement("span");
+        badge.className = "kind";
+        badge.textContent = post.kind || "other";
+
+        const title = document.createElement("h3");
+        title.textContent = post.title || "Untitled";
+
+        const author = document.createElement("strong");
+        author.textContent = post.author || "Anonymous";
+
+        const description = document.createElement("p");
+        description.textContent = post.body || "";
+
+        card.appendChild(badge);
+        card.appendChild(title);
+        card.appendChild(author);
+        card.appendChild(description);
+
+        const link = safeLink(post.link || "");
+
+        if (link) {
+          const anchor = document.createElement("a");
+          anchor.href = link;
+          anchor.target = "_blank";
+          anchor.rel = "noopener noreferrer";
+          anchor.textContent = "View shared link";
+          card.appendChild(anchor);
+        }
+
+        const meta = document.createElement("div");
+        meta.className = "post-meta";
+
+        const date = post.created_at
+          ? new Date(post.created_at).toLocaleDateString()
+          : "";
+
+        meta.textContent = date;
+        card.appendChild(meta);
+
+        const likeButton = document.createElement("button");
+        likeButton.className = "like-button";
+        likeButton.textContent = `♡ ${post.likes || 0} Likes`;
+
+        likeButton.addEventListener("click", async () => {
+          likeButton.disabled = true;
+
+          const { error } = await db.rpc("like_post", {
+            post_id: post.id
+          });
+
+          if (error) {
+            alert("Couldn't like this post. Please try again.");
+            likeButton.disabled = false;
+          } else {
+            await loadPosts();
+          }
+        });
+
+        card.appendChild(likeButton);
+        postsContainer.appendChild(card);
+      });
     }
 
-    // Load posts from Supabase
     async function loadPosts() {
       const { data, error } = await db
         .from("posts")
         .select("*")
-        .order("created_at", { ascending: false })
-        .limit(200);
+        .order("created_at", { ascending: false });
 
       if (error) {
-        wall.innerHTML = "";
-
-        const p = document.createElement("p");
-        p.className = "empty";
-        p.textContent = "Couldn't load posts: " + error.message;
-
-        wall.append(p);
+        postsContainer.textContent =
+          "Couldn't load posts. Please check your connection.";
+        console.error(error);
         return;
       }
 
-      posts.clear();
-
-      for (const post of data) {
-        posts.set(post.id, post);
-      }
-
-      drawWall();
+      allPosts = data || [];
+      renderPosts();
     }
 
-    // Like a post
-    async function likePost(id, btn) {
-      btn.disabled = true;
+    document.getElementById("postForm").addEventListener(
+      "submit",
+      async (event) => {
+        event.preventDefault();
 
-      const { data, error } = await db.rpc("like_post", {
-        post_id: id
-      });
+        status.textContent = "Submitting...";
 
-      btn.disabled = false;
+        const author = document.getElementById("author").value.trim();
+        const kind = document.getElementById("kind").value;
+        const title = document.getElementById("title").value.trim();
+        const body = document.getElementById("body").value.trim();
+        const linkInput = document.getElementById("link").value.trim();
 
-      if (error) {
-        alert("Couldn't like: " + error.message);
-        return;
+        if (linkInput && !safeLink(linkInput)) {
+          status.textContent = "Please enter a valid HTTP or HTTPS link.";
+          return;
+        }
+
+        const { error } = await db
+          .from("posts")
+          .insert([{
+            author,
+            kind,
+            title,
+            body,
+            link: linkInput || null,
+            likes: 0
+          }]);
+
+        if (error) {
+          status.textContent = "Couldn't submit your post. Please try again.";
+          console.error(error);
+          return;
+        }
+
+        document.getElementById("postForm").reset();
+        status.textContent = "Your post was submitted!";
+        await loadPosts();
       }
+    );
 
-      const post = posts.get(id);
+    filter.addEventListener("change", renderPosts);
 
-      if (post) {
-        post.likes = data;
-        drawWall();
-      }
-    }
-
-    // Submit a new post
-    form.addEventListener("submit", async (event) => {
-      event.preventDefault();
-
-      const button = form.querySelector("button");
-      button.disabled = true;
-
-      statusEl.className = "";
-      statusEl.textContent = "Posting…";
-
-      const newPost = {
-        author: document.getElementById("author").value.trim(),
-        kind: document.getElementById("kind").value,
-        title: document.getElementById("title").value.trim(),
-        body: document.getElementById("body").value.trim() || null,
-        link: document.getElementById("link").value.trim() || null,
-      };
-
-      const { data, error } = await db
-        .from("posts")
-        .insert(newPost)
-        .select()
-        .single();
-
-      button.disabled = false;
-
-      if (error) {
-        statusEl.className = "error";
-        statusEl.textContent = "Didn't work: " + error.message;
-        return;
-      }
-
-      statusEl.textContent = "Posted! 🎉";
-
-      posts.set(data.id, data);
-      drawWall();
-
-      // Keep the name, clear the rest
-      ["title", "body", "link"].forEach((f) => {
-        document.getElementById(f).value = "";
-      });
-    });
-
-    // Live updates for everyone viewing the wall
-    db.channel("wall")
+    // Automatically refresh when new posts are added.
+    db.channel("posts-updates")
       .on(
         "postgres_changes",
         {
@@ -470,22 +455,11 @@
           schema: "public",
           table: "posts"
         },
-        (change) => {
-          if (change.eventType === "DELETE") {
-            posts.delete(change.old.id);
-          } else {
-            posts.set(change.new.id, change.new);
-          }
-
-          drawWall();
-        }
+        () => loadPosts()
       )
       .subscribe();
 
-    // Initial load
     loadPosts();
-
   </script>
-
 </body>
 </html>
