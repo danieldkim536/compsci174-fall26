@@ -8,11 +8,11 @@
 
   <style>
     :root {
-      --bg: #f6f3ee;
+      --bg: #eef5ff;
       --card: #ffffff;
-      --ink: #1f1d1a;
-      --muted: #6f6a63;
-      --accent: #c2410c;
+      --ink: #24324a;
+      --muted: #687b98;
+      --accent: #e85d9e;
       --radius: 14px;
       --font: system-ui, -apple-system, "Segoe UI", sans-serif;
     }
@@ -49,11 +49,12 @@
       main { grid-template-columns: 1fr; }
     }
 
+    /* New post form */
     form {
       background: var(--card);
       padding: 1.25rem;
       border-radius: var(--radius);
-      box-shadow: 0 1px 3px rgba(0,0,0,.08);
+      box-shadow: 0 3px 12px rgba(73, 112, 166, .10);
       position: sticky;
       top: 1rem;
     }
@@ -70,7 +71,7 @@
     input, select, textarea {
       width: 100%;
       padding: .55rem .65rem;
-      border: 1px solid #d6d0c7;
+      border: 1px solid #cbdcf4;
       border-radius: 8px;
       font: inherit;
       background: #fff;
@@ -101,7 +102,7 @@
 
     #status.error { color: #b91c1c; }
 
-    /* Post filter dropdown */
+    /* Post filter */
     .wall-controls {
       display: flex;
       justify-content: flex-end;
@@ -120,7 +121,7 @@
       min-width: 150px;
     }
 
-    /* Wall of posts */
+    /* Post wall */
     #wall {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
@@ -131,7 +132,7 @@
       background: var(--card);
       border-radius: var(--radius);
       padding: 1rem 1.1rem;
-      box-shadow: 0 1px 3px rgba(0,0,0,.08);
+      box-shadow: 0 3px 12px rgba(73, 112, 166, .10);
       display: flex;
       flex-direction: column;
       gap: .4rem;
@@ -145,8 +146,8 @@
       font-weight: 700;
       padding: .15rem .55rem;
       border-radius: 999px;
-      background: #f1ebe3;
-      color: var(--muted);
+      background: #ffe3f0;
+      color: #b53e78;
     }
 
     .post h3 { margin: 0; font-size: 1.1rem; }
@@ -165,7 +166,7 @@
     }
 
     .like {
-      background: transparent;
+      background: #fff0f7;
       color: var(--accent);
       border: 1px solid currentColor;
       padding: .2rem .7rem;
@@ -217,8 +218,9 @@
       <div id="status"></div>
     </form>
 
-    <!-- Showcase wall and filter -->
+    <!-- Showcase wall -->
     <section>
+
       <div class="wall-controls">
         <label for="kind-filter">Filter posts:</label>
         <select id="kind-filter">
@@ -234,14 +236,14 @@
       <div id="wall">
         <p class="empty">Loading…</p>
       </div>
-    </section>
 
+    </section>
   </main>
 
   <script type="module">
     import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
 
-    // DATABASE SETTINGS — keep these unchanged
+    // DATABASE SETTINGS — KEEP THESE UNCHANGED
     const SUPABASE_URL = "https://bpairtdwmmvhvzicysyg.supabase.co";
     const SUPABASE_KEY = "sb_publishable_Tqgj-0TD68-Q5d5bZHWPzw_PNMooDjR";
 
@@ -255,7 +257,7 @@
     // Store all posts
     const posts = new Map();
 
-    // Filter posts when dropdown changes
+    // Filter posts whenever dropdown changes
     kindFilter.addEventListener("change", drawWall);
 
     // Only allow secure HTTPS links
